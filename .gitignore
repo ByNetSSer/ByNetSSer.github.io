@@ -1,0 +1,21 @@
+# Medios y páginas de proyectos de ejemplo que el portafolio 1MoreLife no usa.
+/MEDIA-PENDIENTE.md
+/vlc-help.txt
+/js/main.js
+/img/shots/
+/img/*.webp
+/img/*.png
+/img/*.svg
+/video/axie-*
+/video/blobvarium-*
+/video/feeling-lucky-*
+/video/inflation-*
+/video/katan-*
+/video/morimonchis-*
+/video/ninawi-*
+/video/more-*
+/video/vr-charla-2026-04-30.mp4
+/video/vlc-scene.log
+/media/*
+!/media/1morelife-logo-brand.png
+!/media/blob-blobi.webp
