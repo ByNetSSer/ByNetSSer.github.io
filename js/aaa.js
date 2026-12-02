@@ -99,9 +99,9 @@
 
   let heroSources = [];
   function heroReel() {
-    heroSources = PROJECTS.filter(p => p.aaa?.backgroundVideos?.[0]).map(p => ({
-      src: p.aaa.backgroundVideos[0], poster: p.aaa.collage?.[0]?.src, skipFirst: p.aaa.skipFirst || 1,
-    }));
+    heroSources = PROJECTS.flatMap(p => (p.aaa?.backgroundVideos || []).map(src => ({
+      src, poster: p.aaa.collage?.[0]?.src, skipFirst: 0,
+    })));
     const poster = heroSources[0]?.poster;
     $('.hero').prepend(h('video', {
       class: 'hero__reel', poster, muted: true, playsinline: true,
@@ -113,12 +113,12 @@
     const sec = $('#more');
     const features = PROJECTS.map((p, i) => {
       const A = p.aaa, L = p[lang];
-      const videos = h('div', { class: `project-showcase__mosaic${A.backgroundVideos.length === 1 ? ' project-showcase__mosaic--single' : ''}`, 'aria-hidden': 'true' },
-        A.backgroundVideos.map((src, k) => h('video', {
-          class: `project-showcase__video project-showcase__video--${k + 1}`,
-          'data-ambient-src': src,
+      const videos = h('div', { class: 'project-showcase__mosaic project-showcase__mosaic--single', 'aria-hidden': 'true' },
+        h('video', {
+          class: 'project-showcase__video project-showcase__video--1',
+          'data-ambient-clips': JSON.stringify(A.backgroundVideos),
           muted: true, playsinline: true, preload: 'none', 'aria-hidden': 'true', tabindex: '-1',
-        })));
+        }));
       const collage = A.collage?.length ? h('div', { class: 'project-showcase__collage' }, A.collage.map((shot, k) =>
         h('figure', { class: `project-showcase__shot project-showcase__shot--${k + 1}` },
           h('img', { src: shot.src, alt: pick(shot), loading: 'lazy' }),
@@ -134,7 +134,7 @@
         h('ul', { class: 'project-showcase__tags' }, p.tags.map(tag => h('li', { text: tag }))),
         projectHref ? h('a', { class: 'btn btn--solid project-showcase__link', href: projectHref, target: '_blank', rel: 'noopener' },
           h('span', { class: 'btn__in', 'data-es': projectLabel.es, 'data-en': projectLabel.en, text: projectLabel[lang] })) : null);
-      return h('article', { class: 'project-showcase', id: p.id, 'data-bg': '#111522', 'data-ink': '#f8eed8', 'data-skip-first': A.skipFirst || null, style: `--project-index:${i}` },
+      return h('article', { class: 'project-showcase', id: p.id, 'data-bg': '#111522', 'data-ink': '#f8eed8', style: `--project-index:${i}` },
         h('div', { class: 'project-showcase__backdrop', 'aria-hidden': 'true' }, videos,
           h('div', { class: 'project-showcase__shade' })),
         h('div', { class: `project-showcase__layout${collage ? ' project-showcase__layout--collage' : ''}` }, text, collage));
@@ -565,12 +565,13 @@
     const onMetadata = () => {
       heroClip.removeEventListener('error', onError);
       if (!heroVisible || reduced || document.hidden) return;
-      const lastStart = Math.max(1, heroClip.duration - 5);
-      const firstStart = Math.min(source.skipFirst, lastStart);
+      const lastStart = Math.max(0, heroClip.duration - 5);
+      const firstStart = Math.min(source.skipFirst || 0, lastStart);
       const start = firstStart + Math.random() * Math.max(0, lastStart - firstStart);
       const reveal = () => {
         if (!heroVisible || reduced || document.hidden) return;
         heroClip.classList.remove('is-switching');
+        heroClip.muted = true;
         heroClip.play().catch(() => {});
         heroTimer = setTimeout(playHeroExcerpt, 3000 + Math.random() * 2000);
       };
@@ -615,31 +616,35 @@
       host.addEventListener('mouseleave', () => v.pause());
     } else io.observe(v);
   });
-  // Local project footage: load only when its panel is visible and cut to new 10-second excerpts.
-  const segmentTimers = new WeakMap();
+  // Load one short local clip at a time, then rotate to another clip for the same project.
   function playRandomExcerpt(v) {
     if (reduced || !v.isConnected || !v.closest('.project-showcase')?.classList.contains('is-visible')) return;
-    const duration = v.duration;
-    if (!duration || duration <= 12) {
-      segmentTimers.set(v, setTimeout(() => playRandomExcerpt(v), 500));
-      return;
-    }
-    const firstStart = Number(v.closest('.project-showcase')?.dataset.skipFirst) || 1;
-    const lastStart = Math.floor(duration - 12);
-    v.currentTime = firstStart + Math.floor(Math.random() * Math.max(1, lastStart - firstStart + 1));
-    v.play().catch(() => {});
-    segmentTimers.set(v, setTimeout(() => playRandomExcerpt(v), 10000));
+    const clips = JSON.parse(v.dataset.ambientClips || '[]');
+    const choices = clips.filter(src => src !== v.dataset.activeClip);
+    const src = (choices.length ? choices : clips)[Math.random() * (choices.length || clips.length) | 0];
+    if (!src) return;
+    v.dataset.activeClip = src;
+    v.pause();
+    v.src = src;
+    const onReady = () => {
+      if (!v.closest('.project-showcase')?.classList.contains('is-visible')) return;
+      v.muted = true;
+      v.currentTime = 0;
+      v.play().catch(() => {});
+    };
+    v.addEventListener('loadedmetadata', onReady, { once: true });
+    v.load();
   }
   const projectObserver = new IntersectionObserver(entries => entries.forEach(entry => {
     const section = entry.target;
     section.classList.toggle('is-visible', entry.isIntersecting);
     $$('.project-showcase__video', section).forEach(v => {
-      clearTimeout(segmentTimers.get(v));
       if (!entry.isIntersecting || reduced) { v.pause(); return; }
-      if (!v.src) { v.src = v.dataset.ambientSrc; v.load(); }
-      if (v.readyState >= 1) playRandomExcerpt(v);
-      else v.addEventListener('loadedmetadata', () => playRandomExcerpt(v), { once: true });
-      v.addEventListener('ended', () => { clearTimeout(segmentTimers.get(v)); playRandomExcerpt(v); }, { once: true });
+      if (!v.dataset.rotationBound) {
+        v.addEventListener('ended', () => playRandomExcerpt(v));
+        v.dataset.rotationBound = 'true';
+      }
+      playRandomExcerpt(v);
     });
   }), { threshold: 0.08 });
   $$('.project-showcase').forEach(section => projectObserver.observe(section));

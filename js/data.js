@@ -8,7 +8,7 @@ window.PROJECTS = [
     links: {},
     aaa: {
       order: 1,
-      backgroundVideos: ['video/vr-charla-0406.mp4'],
+      backgroundVideos: ['video/clips/vr-01.mp4', 'video/clips/vr-02.mp4', 'video/clips/vr-03.mp4'],
       collage: [
         { src: 'img/vr/vr-basketball.jpg', es: 'Básquet interactivo', en: 'Interactive basketball' },
         { src: 'img/vr/vr-painting.jpg', es: 'Área de tiro', en: 'Shooting range' },
@@ -39,8 +39,7 @@ window.PROJECTS = [
     aaa: {
       order: 2,
       // A single local recording fills both halves of the moving gameplay mosaic.
-      backgroundVideos: ['video/doomward.mp4'],
-      skipFirst: 8,
+      backgroundVideos: ['video/clips/doomward-01.mp4', 'video/clips/doomward-02.mp4', 'video/clips/doomward-03.mp4'],
       collage: [
         { src: 'img/doomward/doomward-combat.jpg', es: 'Combate en la torre', en: 'Combat in the tower' },
         { src: 'img/doomward/doomward-threat.jpg', es: 'Una entidad al acecho', en: 'An entity lying in wait' },
@@ -70,7 +69,7 @@ window.PROJECTS = [
     links: {},
     aaa: {
       order: 3,
-      backgroundVideos: ['video/ww1-flight.mp4'],
+      backgroundVideos: ['video/clips/ww1-01.mp4', 'video/clips/ww1-02.mp4', 'video/clips/ww1-03.mp4'],
       collage: [
         { src: 'img/ww1/ww1-cockpit.jpg', es: 'Puesto de pilotaje', en: 'Pilot cockpit' },
         { src: 'img/ww1/ww1-aircraft.jpg', es: 'Avioneta en vuelo', en: 'Aircraft in flight' },
@@ -99,8 +98,7 @@ window.PROJECTS = [
     links: { itch: 'https://nasser154.itch.io/arcaderebellion' },
     aaa: {
       order: 4,
-      backgroundVideos: ['video/arcade-rebelion.mp4'],
-      skipFirst: 3,
+      backgroundVideos: ['video/clips/arcade-01.mp4', 'video/clips/arcade-02.mp4', 'video/clips/arcade-03.mp4'],
       collage: [
         { src: 'img/arcade/arcade-city.jpg', es: 'Combate en la ciudad', en: 'Street fight' },
         { src: 'img/arcade/arcade-battle.jpg', es: 'Enfrentamiento contra enemigos', en: 'Fight against enemies' },
@@ -132,8 +130,7 @@ window.PROJECTS = [
     },
     aaa: {
       order: 5,
-      backgroundVideos: ['video/pvz-regreso-brayan.mp4'],
-      skipFirst: 8,
+      backgroundVideos: ['video/clips/pvz-01.mp4', 'video/clips/pvz-02.mp4', 'video/clips/pvz-03.mp4'],
       collage: [
         { src: 'img/pvz/pvz-lanes.jpg', es: 'Defensa por carriles', en: 'Lane defense' },
         { src: 'img/pvz/pvz-wave.jpg', es: 'Oleada de zombis', en: 'Zombie wave' },

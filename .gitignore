@@ -17,7 +17,14 @@
 /video/ninawi-*
 /video/more-*
 /video/vr-charla-2026-04-30.mp4
+/video/vr-charla-0406.mp4
+/video/doomward.mp4
+/video/ww1-flight.mp4
+/video/arcade-rebelion.mp4
+/video/pvz-regreso-brayan.mp4
 /video/vlc-scene.log
+/video/vlc-test.*.txt
+/video/_probe.mp4
 /media/*
 !/media/1morelife-logo-brand.png
 !/media/blob-blobi.webp
